@@ -1,5 +1,6 @@
 package lt.viko.eif.ksimokaitis.saitynas_galutinis.application.service;
 
+import jakarta.transaction.Transactional;
 import lt.viko.eif.ksimokaitis.saitynas_galutinis.domain.model.Account;
 import lt.viko.eif.ksimokaitis.saitynas_galutinis.domain.model.Payment;
 import lt.viko.eif.ksimokaitis.saitynas_galutinis.domain.model.PaymentStatus;
@@ -9,6 +10,7 @@ import lt.viko.eif.ksimokaitis.saitynas_galutinis.interfaces.rest.dto.PaymentTra
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.security.Principal;
 import java.time.LocalDateTime;
 
@@ -50,22 +52,50 @@ public class PaymentTransferService {
      * @param principal authenticated principal
      * @return completed payment entity
      */
+    @Transactional
     public Payment transfer(PaymentTransferRequest request, Principal principal) {
+        validateTransferRequest(request);
+
         Payment payment = createPaymentFromRequest(request);
         Account senderAccount = loadAuthorizedSenderAccount(payment, principal);
 
-        paymentRepository.save(payment);
         validateSufficientFunds(senderAccount, request.getAmount());
+
+        Account receiverAccount = findAccountByIban(
+                payment.getReceiverAccount(),
+                "Receiver account not found"
+        );
+
+        BigDecimal receiverAmount = calculateReceiverAmount(
+                request.getAmount(), senderAccount, receiverAccount
+        );
+
+        paymentRepository.save(payment);
 
         senderAccount.setBalance(senderAccount.getBalance().subtract(request.getAmount()));
         accountRepository.save(senderAccount);
         accountRepository.flush();
 
-        Account receiverAccount = findAccountByIban(payment.getReceiverAccount(), "Receiver account not found");
-        creditReceiverAccount(request, senderAccount, receiverAccount);
+        receiverAccount.setBalance(receiverAccount.getBalance().add(receiverAmount));
+        accountRepository.save(receiverAccount);
 
         payment.setStatus(PaymentStatus.COMPLETED);
         return paymentRepository.save(payment);
+    }
+
+    private void validateTransferRequest(PaymentTransferRequest request) {
+        if (request.getAmount() == null || request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be greater than zero");
+        }
+
+        if (request.getSenderAccount() == null || request.getSenderAccount().isBlank()
+                || request.getReceiverAccount() == null || request.getReceiverAccount().isBlank()) {
+            throw new IllegalArgumentException("Both accounts must be selected");
+        }
+
+        if (request.getSenderAccount().equals(request.getReceiverAccount())) {
+            throw new IllegalArgumentException("Sender and receiver accounts must be different");
+        }
     }
 
     private static Payment createPaymentFromRequest(PaymentTransferRequest request) {
@@ -81,11 +111,16 @@ public class PaymentTransferService {
     }
 
     private Account loadAuthorizedSenderAccount(Payment payment, Principal principal) {
-        Account senderAccount = findAccountByIban(payment.getSenderAccount(), "Sender account not found");
+        Account senderAccount = findAccountByIban(
+                payment.getSenderAccount(), "Sender account not found"
+        );
+
         Long currentUserId = accountService.getUserIdByUsername(principal.getName());
+
         if (!senderAccount.getAppUserId().equals(currentUserId)) {
             throw new IllegalArgumentException("Sender account does not belong to the authorized user");
         }
+
         return senderAccount;
     }
 
@@ -96,23 +131,22 @@ public class PaymentTransferService {
 
     private void validateSufficientFunds(Account senderAccount, BigDecimal amount) {
         if (senderAccount.getBalance().compareTo(amount) < 0) {
-            throw new IllegalArgumentException("Sender account balance less than or equal to sent amount");
+            throw new IllegalArgumentException("Insufficient funds in the sender account");
         }
     }
 
-    private void creditReceiverAccount(PaymentTransferRequest request, Account senderAccount, Account receiverAccount) {
+    private BigDecimal calculateReceiverAmount(
+            BigDecimal amount, Account senderAccount, Account receiverAccount
+    ) {
         if (receiverAccount.getCurrency().equals(senderAccount.getCurrency())) {
-            receiverAccount.setBalance(receiverAccount.getBalance().add(request.getAmount()));
-            accountRepository.save(receiverAccount);
-            return;
+            return amount;
         }
 
         BigDecimal exchangeRate = exchangeRateService.fetchExchangeRate(
                 senderAccount.getCurrency(),
                 receiverAccount.getCurrency()
         );
-        BigDecimal convertedAmount = request.getAmount().multiply(exchangeRate).setScale(2, java.math.RoundingMode.HALF_UP);
-        receiverAccount.setBalance(receiverAccount.getBalance().add(convertedAmount));
-        accountRepository.save(receiverAccount);
+
+        return amount.multiply(exchangeRate).setScale(2, RoundingMode.HALF_UP);
     }
 }
