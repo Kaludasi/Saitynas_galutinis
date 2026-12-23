@@ -1,51 +1,45 @@
-# CI/CD demo gynimui
+# CI/CD demo gynimui (šaka `SCRUM-51`)
 
-Šiame aplanke esantys failai **nekompiliuojami ir nepaleidžiami** (jie ne `src/` aplanke),
-todėl master pipeline'as lieka žalias. Gynimo metu jie kopijuojami į `src/` ir push'inami,
-kad būtų parodyta, kaip GitHub Actions sustabdo blogą kodą.
+Ši šaka **nemerginama į master**. Ji specialiai turi du „blogus“ pakeitimus, kad gynimo metu
+būtų galima parodyti, kaip GitHub Actions sustabdo blogą kodą:
 
-Abu scenarijai daromi atskiroje demo šakoje, **nemerginant jos į master**.
+| Failas | Problema | Kur krenta pipeline'as |
+|---|---|---|
+| `src/test/java/.../demo/CiDemoFailingTest.java` | Testas tikisi `108.50`, nors teisingas rezultatas `108.55` | **Run tests** → `test` |
+| `src/main/java/.../application/service/AccountStatementService.java` | Nauja funkcija be jokių testų (~115 eilučių) | **Run tests** → `jacocoTestCoverageVerification` (padengimas ~77 % < 80 %) |
+
+Gradle sustoja ties pirma klaida, todėl iš pradžių matomas tik nepraeinantis testas.
+
+## Demonstracijos eiga
+
+### 1. Nepraeinantis testas (šaka jau raudona)
+
+GitHub → **Actions** → paskutinis `SCRUM-51` run'as:
+
+- raudonas žingsnis **Run tests**, `CiDemoFailingTest > exchangeAmountIsRoundedToTwoDecimals FAILED`;
+- artifact'e `test-report` matosi, kuris testas ir kodėl nepraėjo.
+
+### 2. Per mažas padengimas
+
+Testas „pataisomas“ (ištrinamas), bet funkcija be testų lieka:
 
 ```powershell
-git checkout master
+git checkout SCRUM-51
 git pull
-git checkout -b demo/ci-failure
-```
-
-## 1. Nepraeinantis testas
-
-```powershell
-mkdir src\test\java\lt\viko\eif\ksimokaitis\saitynas_galutinis\demo
-copy demo\failing-test\CiDemoFailingTest.java src\test\java\lt\viko\eif\ksimokaitis\saitynas_galutinis\demo\
-git add src
-git commit -m "DEMO: add failing test"
-git push -u origin demo/ci-failure
-```
-
-Tikėtinas rezultatas: GitHub Actions → raudonas žingsnis **Run tests**
-(`CiDemoFailingTest > exchangeAmountIsRoundedToTwoDecimals FAILED`, tikėtasi `108.50`, gauta `108.55`).
-Artifact'e `test-report` matosi, kuris testas nepraėjo.
-
-## 2. Per mažas padengimas
-
-Pašalinamas nepraeinantis testas ir pridedama nauja funkcija be testų:
-
-```powershell
-git rm -r src\test\java\lt\viko\eif\ksimokaitis\saitynas_galutinis\demo
-copy demo\low-coverage\AccountStatementService.java src\main\java\lt\viko\eif\ksimokaitis\saitynas_galutinis\application\service\
-git add src
-git commit -m "DEMO: add statement service without tests"
+git rm src\test\java\lt\viko\eif\ksimokaitis\saitynas_galutinis\demo\CiDemoFailingTest.java
+git commit -m "SCRUM-51: remove failing demo test"
 git push
 ```
 
-Tikėtinas rezultatas: visi testai praeina, bet krenta žingsnis **Run tests** ties
-`jacocoTestCoverageVerification`: eilučių padengimas nukrenta nuo ~89 % iki ~77 %,
-o minimali riba yra 80 % (`build.gradle`). Padengimo lentelė matosi run'o **Summary** skiltyje.
+Rezultatas: visi testai praeina, bet pipeline'as vis tiek raudonas – krenta
+`jacocoTestCoverageVerification`, o run'o **Summary** lentelėje matosi, kad eilučių padengimas žemiau 80 %.
 
-## 3. Sutvarkymas
+### 3. (Nebūtina) Grąžinti į žalią
 
 ```powershell
-git checkout master
-git branch -D demo/ci-failure
-git push origin --delete demo/ci-failure
+git rm src\main\java\lt\viko\eif\ksimokaitis\saitynas_galutinis\application\service\AccountStatementService.java
+git commit -m "SCRUM-51: remove untested demo service"
+git push
 ```
+
+Rezultatas: pipeline'as vėl žalias.

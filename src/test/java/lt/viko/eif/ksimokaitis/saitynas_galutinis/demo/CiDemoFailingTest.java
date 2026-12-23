@@ -9,8 +9,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * CI/CD demo: a deliberately wrong expectation.
- * Copy to src/test/java/lt/viko/eif/ksimokaitis/saitynas_galutinis/demo/ and push.
  * GitHub Actions must turn red on the "Run tests" step.
+ * Delete this file to move on to the low-coverage demo.
  */
 class CiDemoFailingTest {
 

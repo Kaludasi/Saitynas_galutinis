@@ -15,9 +15,8 @@ import java.util.Map;
 
 /**
  * CI/CD demo: new feature pushed WITHOUT unit tests.
- * Copy to src/main/java/lt/viko/eif/ksimokaitis/saitynas_galutinis/application/service/ and push.
  * Line coverage drops below the 80% minimum and GitHub Actions must turn red
- * on jacocoTestCoverageVerification.
+ * on jacocoTestCoverageVerification. Delete this file to make the pipeline green again.
  */
 @Service
 public class AccountStatementService {
