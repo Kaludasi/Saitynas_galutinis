@@ -32,7 +32,7 @@ Testavimo strategija, rizikos analizė ir testų piramidė aprašytos [QUALITY_S
 | Tomas Čepukas | Mokėjimų (Payment) API ir jo integracinis testas; sąskaitų (Account) API ir testai; JaCoCo kodo padengimo ataskaita ir minimali riba; mokėjimų pervedimo unit testai (ribinės reikšmės ir negatyvūs atvejai) |
 
 Komandą sudaro 3 studentai, todėl taikomas reikalavimas: **≥ 80 % Code Coverage arba ≥ 50 prasmingų Unit testų**.
-Projektas tenkina abu: 89,1 % eilučių padengimas ir 88 unit testai.
+Projektas tenkina abu reikalavimus: 89,7 % eilučių padengimas ir 106 unit testai.
 
 ## Reikalavimai
 
@@ -119,9 +119,9 @@ Ataskaitos po paleidimo:
 
 | Lygis | Testų | Įrankiai |
 |---|---|---|
-| Unit | 88 | JUnit 5, Mockito, AssertJ |
+| Unit | 106 | JUnit 5, Mockito, AssertJ |
 | Integraciniai / API | 13 | `@SpringBootTest`, MockMvc, H2 |
-| **Iš viso** | **101** | |
+| **Iš viso** | **119** | |
 
 Testų struktūra atitinka pagrindinio kodo paketus:
 
@@ -147,16 +147,18 @@ Pipeline'as automatiškai paleidžiamas po kiekvieno `git push` (į bet kurią �
 
 Pipeline'as krenta, jei nepraeina bent vienas testas arba eilučių padengimas nukrenta žemiau 80 %.
 
-### Paskutinio vykdymo rezultatas
+### Paskutinio CI vykdymo rezultatas
 
 | | |
 |---|---|
-| Šaka | `master` |
-| Commit | `2e014d6` (Merge pull request #50 – SCRUM-52) |
+| Šaka | `SCRUM-47` (Pull Request #52) |
+| Commit | `0ad6517` (SCRUM-47: extend unit tests for account and registration) |
 | Data | 2026-12-23 |
-| Rezultatas | ✅ **success** – visi 101 testai praėjo |
-| Eilučių padengimas | **89,1 %** (669 / 751), riba 80 % |
-| Nuoroda | [GitHub Actions run #51289417370](https://github.com/Kaludasi/Saitynas_galutinis/actions/runs/51289417370) |
+| Rezultatas | ✅ **success** – visi 119 testų praėjo, 0 klaidų |
+| Eilučių padengimas | **89,7 %** (674 / 751), riba 80 % |
+| Nuoroda | [GitHub Actions run #51367574650](https://github.com/Kaludasi/Saitynas_galutinis/actions/runs/51367574650) |
+
+
 
 Aktualią būseną visada rodo ženklelis šio failo viršuje ir
 [Actions skiltis](https://github.com/Kaludasi/Saitynas_galutinis/actions/workflows/ci.yml).

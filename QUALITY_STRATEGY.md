@@ -88,25 +88,25 @@ atsakymo kodo pataisymas numatytas kaip atskira užduotis.
               /  13 \      Integraciniai / API testai
              /-------\     (@SpringBootTest + MockMvc + H2)
             /         \
-           /    88     \   Unit testai
+           /    106    \   Unit testai
           /_____________\  (JUnit 5 + Mockito, be Spring konteksto)
 ```
 
 | Lygis | Testų | Failai | Įrankiai |
 |---|---|---|---|
-| **Unit (privaloma)** | **88** | 16 | JUnit 5, Mockito, AssertJ |
+| **Unit (privaloma)** | **106** | 16 | JUnit 5, Mockito, AssertJ |
 | **Integraciniai / API** | **13** | 5 | Spring Boot Test, MockMvc, H2 (PostgreSQL režimas) |
 | UI / E2E | 0 | – | – |
-| **Iš viso** | **101** | 21 | |
+| **Iš viso** | **119** | 21 | |
 
-### 2.1. Unit testai (88)
+### 2.1. Unit testai (106)
 
 Testuoja vieną klasę izoliuotai: visos priklausomybės (repozitorijos, išorinis API, kiti servisai) pakeičiamos
 Mockito mock'ais, Spring kontekstas nekeliamas. Todėl jie greiti ir tiksliai parodo, kur yra klaida.
 
 | Sluoksnis | Testų | Testuojamos klasės |
 |---|---|---|
-| Verslo logika (`application/service`) | 43 | `PaymentTransferService` (15), `CurrencyExchangeService` (15), `ExchangeRateService` (7), `AccountService` (2), `PaymentService` (2), `RegistrationService` (2) |
+| Verslo logika (`application/service`) | 61 | `PaymentTransferService` (15), `CurrencyExchangeService` (15), `ExchangeRateService` (7), `AccountService` (16), `PaymentService` (2), `RegistrationService` (6) |
 | Saugumas (`infrastructure/security`) | 25 | `ApiTokenService` (12), `ApiBearerAuthenticationFilter` (6), `ApiAuthenticationService` (4), `DatabaseUserDetailsService` (3) |
 | REST HATEOAS (`interfaces/rest/assembler`) | 17 | 5 assembler'iai: laukų perkėlimas į DTO ir teisingos `_links` nuorodos |
 | Validacija (`interfaces/validator`) | 3 | `RegistrationRequestValidator` |
@@ -149,7 +149,7 @@ Padengimas matuojamas **JaCoCo** įrankiu ir tikrinamas automatiškai kiekvieno 
 | Rodiklis | Reikšmė |
 |---|---|
 | **Minimali riba** | **80 % eilučių** (`LINE COVEREDRATIO`), `build.gradle` → `jacocoTestCoverageVerification` |
-| **Dabartinis padengimas** | **89,1 % eilučių** (669 / 751), 82,1 % šakų, 85,5 % metodų, 100 % klasių |
+| **Dabartinis padengimas** | **89,7 % eilučių** (674 / 751), 86,8 % šakų, 87,1 % metodų, 100 % klasių |
 
 Padengimas pagal paketus (paskutinis master CI paleidimas):
 
@@ -159,14 +159,14 @@ Padengimas pagal paketus (paskutinis master CI paleidimas):
 | `infrastructure/persistence` | 100 % |
 | `infrastructure/security` | 98 % |
 | `interfaces/rest` | 94 % |
-| `application/service` | 91 % |
+| `application/service` | 93 % |
 | `interfaces/rest/dto` | 91 % |
 | `interfaces/validator` | 88 % |
 | `domain/model` | 75 % |
 | `interfaces/web` | 49 % |
 
 Riba (80 %) atitinka 3 studentų komandos minimalų reikalavimą (≥ 80 % Code Coverage arba ≥ 50 prasmingų
-Unit testų). Projektas tenkina abi sąlygas: 89,1 % eilučių padengimas ir 88 unit testai. CI riba nustatyta
+Unit testų). Projektas tenkina abi sąlygas: 89,7 % eilučių padengimas ir 106 unit testai. CI riba nustatyta
 lygiai ties reikalavimu, todėl bet koks pakeitimas, nukeliantis padengimą žemiau privalomo minimumo,
 nepatenka į `master`.
 
