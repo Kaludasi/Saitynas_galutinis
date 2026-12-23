@@ -165,8 +165,10 @@ Padengimas pagal paketus (paskutinis master CI paleidimas):
 | `domain/model` | 75 % |
 | `interfaces/web` | 49 % |
 
-Riba (80 %) nustatyta aukščiau nei 1 studento minimalus reikalavimas (70 %), kad būtų palikta atsarga ir
-naujas kodas be testų būtų pastebėtas iš karto.
+Riba (80 %) atitinka 3 studentų komandos minimalų reikalavimą (≥ 80 % Code Coverage arba ≥ 50 prasmingų
+Unit testų). Projektas tenkina abi sąlygas: 89,1 % eilučių padengimas ir 88 unit testai. CI riba nustatyta
+lygiai ties reikalavimu, todėl bet koks pakeitimas, nukeliantis padengimą žemiau privalomo minimumo,
+nepatenka į `master`.
 
 ---
 
